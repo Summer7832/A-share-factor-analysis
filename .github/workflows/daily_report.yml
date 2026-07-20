@@ -2,39 +2,41 @@ name: 每日研报自动抓取
 
 on:
   schedule:
-    # UTC 时间 10:00 即北京时间 18:00
     - cron: '0 10 * * *'
-  workflow_dispatch:  # 允许手动触发
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   run-script:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    
+
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
-        
+
       - name: 设置 Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-          
+
       - name: 安装依赖
         run: |
-          pip install beautifulsoup4 lxml requests akshare python-dotenv pypdf
-          
+          pip install beautifulsoup4 lxml requests python-dotenv pypdf
+
       - name: 创建文件夹
         run: |
           mkdir -p data/pdfs
           mkdir -p reports
-          
+
       - name: 运行爬虫
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
           python daily_report_fetcher.py
-          
+
       - name: 提交并推送结果
         run: |
           git config user.name "github-actions[bot]"
